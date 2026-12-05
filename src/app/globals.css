@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --lens-info: #7dd3fc;
+  --lens-documents: #c9f45b;
+  --lens-coding: #a5b4fc;
+  --lens-design: #f0abfc;
+  --lens-games: #fda4af;
+  --lens-news: #ffb454;
+  --lens-stocks: #86efac;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink-950 text-paper antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, rgba(125, 211, 252, 0.08), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(201, 244, 91, 0.06), transparent 55%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(201, 244, 91, 0.28);
+  color: #fff;
+}
+
+*:focus-visible {
+  outline: 2px solid #c9f45b;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-ink-700/80 bg-ink-900/70 shadow-card backdrop-blur-sm;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-600/80 px-3 py-1 text-xs font-medium text-mute transition-colors hover:border-ink-500 hover:text-paper;
+  }
+  .chip-active {
+    @apply border-acid/70 bg-acid/10 text-acid;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-600 bg-ink-800 px-3.5 py-2 text-sm font-medium text-paper transition-colors hover:border-ink-500 hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-acid bg-acid text-ink-950 hover:border-acid hover:bg-acid/90;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-mute hover:bg-ink-800 hover:text-paper;
+  }
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-mute;
+  }
+  .input {
+    @apply w-full rounded-xl border border-ink-600 bg-ink-900/80 px-3 py-2 text-sm text-paper placeholder:text-ink-500 focus:border-acid/60 focus:outline-none;
+  }
+  .kbd {
+    @apply rounded-md border border-ink-600 bg-ink-800 px-1.5 py-0.5 font-mono text-[10px] text-mute;
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3854 transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #2a3854;
+  border-radius: 999px;
+}
+
+.timeline-lane {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 12.5% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

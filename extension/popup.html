@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Send to Finder board</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1210;
+        --panel: #161c19;
+        --line: #263129;
+        --text: #e9efe9;
+        --mute: #8c9a90;
+        --acid: #c6f36a;
+        --rose: #ff8a8a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        width: 320px;
+        padding: 14px;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      h1 { margin: 0 0 2px; font-size: 15px; }
+      p { margin: 0 0 10px; color: var(--mute); font-size: 11px; }
+      label { display: block; margin: 8px 0 4px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+      input, select {
+        width: 100%;
+        padding: 7px 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+      }
+      input[type="password"], input[type="text"] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+      button {
+        width: 100%;
+        margin-top: 12px;
+        padding: 9px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--acid);
+        color: #10160f;
+        font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+        cursor: pointer;
+      }
+      button[disabled] { opacity: .55; cursor: default; }
+      .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+      .row input[type="checkbox"] { width: auto; }
+      .row span { font-size: 11px; color: var(--mute); }
+      #status { margin-top: 10px; min-height: 15px; font-size: 11px; }
+      #status.error { color: var(--rose); }
+      #status.ok { color: var(--acid); }
+      .note { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 10px; color: var(--mute); }
+    </style>
+  </head>
+  <body>
+    <h1>Send to Finder board</h1>
+    <p>Single-use token from <strong>Finder → Extension</strong>.</p>
+
+    <label for="token">Pairing token</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="fx_…" />
+
+    <div class="row">
+      <input id="remember" type="checkbox" checked />
+      <span>Remember for this browser session</span>
+    </div>
+
+    <label for="lens">Lens</label>
+    <select id="lens">
+      <option value="info">Info</option>
+      <option value="documents">Documents</option>
+      <option value="coding">Coding</option>
+      <option value="design">Design</option>
+      <option value="games">Games</option>
+      <option value="news">News</option>
+      <option value="stocks">Stocks</option>
+    </select>
+
+    <button id="send" type="button">Send current tab</button>
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <p class="note">Only the active tab's title and URL are sent. Cookies are never read. The token is deleted after a successful send.</p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

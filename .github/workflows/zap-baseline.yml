@@ -1,0 +1,48 @@
+name: ZAP baseline
+
+on:
+  schedule:
+    - cron: "41 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:../data/finder.db"
+      APP_URL: "http://localhost:3000"
+      ALLOW_DEMO_AUTH: "true"
+      SEARCH_PROVIDER: "mock"
+      RATE_LIMIT_PER_MINUTE: "1000"
+      RATE_LIMIT_PER_DAY: "100000"
+      # CI-only key. Never reuse this value outside ephemeral CI.
+      DATA_ENCRYPTION_KEY: "1111111111111111111111111111111111111111111111111111111111111111"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: cp .env.example .env
+      - run: npm run build
+      - name: Start Finder
+        run: |
+          nohup npm start > /tmp/finder.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo "Finder did not start"; tail -n 100 /tmp/finder.log; exit 1
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: "http://localhost:3000"
+          rules_file_name: "zap/rules.tsv"
+          fail_action: true
+          allow_issue_writing: false
+          artifact_name: "zap-baseline-report"

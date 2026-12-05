@@ -1,0 +1,61 @@
+{
+  "$comment": "Accepted advisories for `npm run security:audit`. Every entry needs a scope, a concrete mitigation and an expiry. Expired entries fail the gate. Re-run `npm audit` after upgrading.",
+  "entries": [
+    {
+      "package": "prisma",
+      "scope": "dev",
+      "reason": "Prisma CLI is a devDependency; it does not ship in the Next.js runtime. Upgrade to Prisma 7 is a major migration tracked in the README next steps.",
+      "mitigation": "CI only runs the local Prisma CLI against a throwaway SQLite file; no untrusted schema input.",
+      "expires": "2027-03-01"
+    },
+    {
+      "package": "@prisma/config",
+      "scope": "dev",
+      "reason": "Transitive devDependency of the Prisma CLI.",
+      "mitigation": "Same as prisma: build-time only, no untrusted config input.",
+      "expires": "2027-03-01"
+    },
+    {
+      "package": "deepmerge-ts",
+      "scope": "dev",
+      "reason": "Transitive devDependency of the Prisma CLI.",
+      "mitigation": "Build-time only; not imported by application code.",
+      "expires": "2027-03-01"
+    },
+    {
+      "package": "postcss",
+      "scope": "build",
+      "reason": "Next.js bundles postcss; the advisory concerns processing attacker-controlled CSS source maps. Finder only builds its own checked-in CSS.",
+      "mitigation": "No user-supplied CSS is compiled. Production serves prebuilt assets only.",
+      "expires": "2027-03-01"
+    },
+    {
+      "package": "vitest",
+      "scope": "dev",
+      "reason": "Test runner only; the advisory affects the runner's own worker options. Vitest 5 is a major upgrade tracked for the next maintenance window.",
+      "mitigation": "Tests run only trusted repository code, never untrusted input.",
+      "expires": "2027-03-01"
+    },
+    {
+      "package": "@vitest/mocker",
+      "scope": "dev",
+      "reason": "Transitive devDependency of vitest.",
+      "mitigation": "Test-only; no untrusted module mocks.",
+      "expires": "2027-03-01"
+    },
+    {
+      "package": "tinypool",
+      "scope": "dev",
+      "reason": "Transitive devDependency of vitest; prototype-pollution-to-RCE requires control of worker options in a test process.",
+      "mitigation": "CI never runs untrusted tests or accepts worker configuration from outside the repo.",
+      "expires": "2027-03-01"
+    },
+    {
+      "package": "zod",
+      "scope": "runtime",
+      "reason": "Memory exhaustion while validating oversized constrained collections. Zod 4 is a breaking API change; scheduled next.",
+      "mitigation": "Every route caps JSON body size (2 MB), rate limits requests, and all array/string schemas have explicit maximums. Tracked as the top upgrade priority.",
+      "expires": "2027-01-15"
+    }
+  ]
+}

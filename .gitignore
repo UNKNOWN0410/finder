@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next
+.next/
+out/
+build
+next-env.d.ts
+
+# env & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# data (SQLite, quarantine, generated keys)
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/quarantine/*
+!data/quarantine/.gitkeep
+data/*.pem
+data/*.key
+data/dev-data-key
+data/upload-*.bin
+
+# tests / tooling
+coverage/
+*.tsbuildinfo
+.vitest/
+.smoke/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# logs
+*.log
+npm-debug.log*

@@ -1,0 +1,10 @@
+# ZAP baseline rule overrides.
+# Keep this list short and justified. Every IGNORE should be revisited when the
+# scanner or framework changes. Rule IDs: https://www.zaproxy.org/docs/alerts/
+#
+# 10096 Timestamp Disclosure - Unix: cache metadata and request ids include
+# epoch timestamps by design; they do not reveal secrets or user activity.
+10096	IGNORE	Timestamps are deliberate request/cache metadata.
+#
+# 10109 Modern Web Application: informational, expected for Next.js.
+10109	IGNORE	Next.js App Router is a modern web application.

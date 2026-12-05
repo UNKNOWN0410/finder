@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Finder — Send to board",
+  "version": "1.0.0",
+  "description": "Send the current tab to a Finder board with a single-use, board-scoped token.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["http://localhost:3000/*"],
+  "action": {
+    "default_title": "Send to Finder board",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  },
+  "web_accessible_resources": []
+}

@@ -1,0 +1,58 @@
+{
+  "name": "finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finder — a security-first universal research assistant",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:push": "prisma db push && tsx scripts/apply-audit-triggers.ts",
+    "db:seed": "tsx prisma/seed.ts",
+    "setup": "prisma generate && prisma db push && tsx scripts/apply-audit-triggers.ts && tsx prisma/seed.ts",
+    "security:injection": "tsx scripts/injection-eval.ts",
+    "security:attack-demo": "tsx scripts/attack-demo.ts",
+    "security:audit": "tsx scripts/audit-gate.ts",
+    "receipts:sample": "tsx scripts/make-sample-receipt.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.6.0",
+    "@prisma/client": "6.19.3",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "cheerio": "^1.2.0",
+    "fast-xml-parser": "^5.12.0",
+    "ipaddr.js": "^2.2.0",
+    "next": "15.5.29",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-markdown": "^10.1.0",
+    "rehype-sanitize": "^6.0.0",
+    "sharp": "^0.35.5",
+    "three": "^0.187.0",
+    "ws": "^8.22.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@types/three": "^0.180.0",
+    "@types/ws": "^8.18.1",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "prisma": "6.19.3",
+    "tailwindcss": "3.4.19",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

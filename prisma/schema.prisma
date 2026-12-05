@@ -1,0 +1,209 @@
+// Finder data model. All private free-text (collections, boards) is stored as
+// AES-256-GCM ciphertext in `*Cipher` columns. See src/lib/crypto.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String           @id @default(cuid())
+  email         String           @unique
+  name          String?
+  avatarUrl     String?
+  createdAt     DateTime         @default(now())
+  sessions      Session[]
+  collections   Collection[]
+  ownedBoards   Board[]          @relation("BoardOwner")
+  boardMembers  BoardMember[]
+  receipts      Receipt[]
+  auditEvents   AuditEvent[]
+  extensionTokens ExtensionToken[]
+  snapshots     SearchSnapshot[]
+  fileScans     FileScan[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  csrfToken String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OAuthState {
+  id        String   @id @default(cuid())
+  stateHash String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model Collection {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nameCipher String
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  items      CollectionItem[]
+
+  @@index([userId])
+}
+
+model CollectionItem {
+  id           String     @id @default(cuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  url          String
+  title        String
+  lens         String
+  trustScore   Float      @default(0)
+  publishedAt  DateTime?
+  payloadCipher String
+  createdAt    DateTime   @default(now())
+
+  @@index([collectionId])
+}
+
+model Board {
+  id          String        @id
+  name        String
+  ownerId     String?
+  owner       User?         @relation("BoardOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  stateCipher String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  members     BoardMember[]
+  extensionTokens ExtensionToken[]
+
+  @@index([ownerId])
+}
+
+model BoardMember {
+  id        String   @id @default(cuid())
+  boardId   String
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("viewer") // viewer | editor
+  createdAt DateTime @default(now())
+
+  @@unique([boardId, userId])
+  @@index([userId])
+}
+
+model Receipt {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seq            Int
+  query          String
+  payload        String // canonical JSON (public: query, sources, dates, scores)
+  signature      String // base64 Ed25519
+  prevHash       String
+  hash           String
+  keyFingerprint String
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, seq])
+  @@index([userId])
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      String // fetch.allowed | fetch.blocked | file.scan | auth.login | auth.logout | receipt.issue | guard.violation
+  detail    String
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type])
+}
+
+model RateLimit {
+  key        String   @id
+  tokens     Float
+  refilledAt DateTime
+}
+
+model Usage {
+  id        String @id @default(cuid())
+  subject   String // user:<id> or ip:<hash>
+  day       String // YYYY-MM-DD (UTC)
+  searches  Int    @default(0)
+  fetches   Int    @default(0)
+  summaries Int    @default(0)
+
+  @@unique([subject, day])
+}
+
+model SearchCache {
+  key       String   @id
+  payload   String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model PageCache {
+  url         String   @id
+  contentType String
+  body        String
+  fetchedAt   DateTime
+  expiresAt   DateTime
+}
+
+model FileScan {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sha256    String
+  name      String
+  size      Int
+  magic     String
+  verdict   String // clean | known-malware | unscanned | suspicious | blocked
+  detail    String
+  quarantinePath String?
+  createdAt DateTime @default(now())
+
+  @@index([sha256])
+  @@index([userId])
+}
+
+model SearchSnapshot {
+  id        String   @id
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query     String
+  payload   String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model ExtensionToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  boardId   String?
+  board     Board?   @relation(fields: [boardId], references: [id], onDelete: SetNull)
+  scope     String // e.g. board:write
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
